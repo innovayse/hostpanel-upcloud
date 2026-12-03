@@ -235,6 +235,7 @@ internal sealed class FakeUpCloud : HttpMessageHandler
 
         if (Override?.Invoke(recorded) is { } forced)
         {
+            forced.RequestMessage ??= request;
             return forced;
         }
 
@@ -249,6 +250,8 @@ internal sealed class FakeUpCloud : HttpMessageHandler
             throw new HttpRequestException("Connection reset (api.upcloud.com:443)");
         }
 
+        // A real transport tells which request an answer belongs to; the client checks the address it came from.
+        answer.RequestMessage ??= request;
         return answer;
     }
 
