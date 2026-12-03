@@ -140,23 +140,34 @@ public sealed partial class PluginListingTests
     }
 
     /// <summary>
-    /// The icon is the brand's official square app icon: a real PNG whose width equals its height and is at least 32
-    /// pixels, so the marketplace and the host show it sharp at small sizes and on dark backgrounds.
+    /// The icon is a plain SVG, the official cloudmark with a role and a title: no script, no event handler, no
+    /// element that loads anything, no link out.
     /// </summary>
     [Fact]
-    public void Icon_IsASquarePng()
+    public void Icon_IsAPlainSvgWithARoleAndATitle()
     {
-        // A PNG starts with an 8 byte signature, then the IHDR chunk whose width and height are
-        // big-endian 32 bit values.
-        var header = File.ReadAllBytes(RepositoryFiles.ProjectFilePath("assets", "icon.png")).AsSpan(0, 24);
-        Assert.True(
-            header[..8].SequenceEqual(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A }),
-            "The icon must be a PNG.");
+        // XDocument.Load refuses a DTD by default, so an entity cannot pull in anything external.
+        var root = System.Xml.Linq.XDocument.Load(RepositoryFiles.ProjectFilePath("assets", "icon.svg")).Root
+            ?? throw new InvalidOperationException("The icon has no root.");
 
-        var width = System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(header[16..20]);
-        var height = System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(header[20..24]);
-        Assert.Equal(width, height);
-        Assert.True(width >= 32, "The icon must stay readable when scaled down.");
+        Assert.Equal("svg", root.Name.LocalName);
+        Assert.Equal("http://www.w3.org/2000/svg", root.Name.NamespaceName);
+        Assert.Equal("img", root.Attribute("role")?.Value);
+        Assert.Equal("UpCloud", root.Elements().Single(element => element.Name.LocalName == "title").Value);
+
+        string[] forbidden = ["script", "foreignObject", "iframe", "object", "embed", "image", "a", "animate", "set"];
+        foreach (var element in root.DescendantsAndSelf())
+        {
+            Assert.DoesNotContain(element.Name.LocalName, forbidden);
+            foreach (var attribute in element.Attributes().Where(a => a.Name.LocalName != "xmlns"))
+            {
+                Assert.False(
+                    attribute.Name.LocalName.StartsWith("on", StringComparison.OrdinalIgnoreCase),
+                    $"Event handler {attribute.Name.LocalName} is not allowed.");
+                Assert.DoesNotContain("javascript:", attribute.Value, StringComparison.OrdinalIgnoreCase);
+                Assert.DoesNotContain("http", attribute.Value, StringComparison.OrdinalIgnoreCase);
+            }
+        }
     }
 
     /// <summary>
@@ -169,7 +180,7 @@ public sealed partial class PluginListingTests
 
         var icon = manifest.RootElement.GetProperty("icon").GetString();
 
-        Assert.Equal("assets/icon.png", icon);
+        Assert.Equal("assets/icon.svg", icon);
         Assert.NotNull(icon);
         Assert.True(File.Exists(RepositoryFiles.ProjectFilePath(icon.Split('/'))));
     }

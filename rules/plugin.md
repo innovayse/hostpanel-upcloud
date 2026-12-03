@@ -40,7 +40,9 @@ creates the plugin and the plugin has to compose itself. `Architecture/LayerDepe
 
 ## What a plugin may and may not do
 
-- **Never carry the host's assemblies.** The SDK is referenced with `ExcludeAssets="runtime"`.
+- **Never carry the host's assemblies.** The SDK is referenced with `ExcludeAssets="runtime"`. The package holds exactly
+  the plugin assembly, `plugin.json`, `CHANGELOG.md`, `assets/icon.svg` (the icon the manifest names) and the
+  `screenshots/` images before signing.
 - **Reach the platform only through `IPanelTransport`.** The plugin never creates its own `HttpClient`.
 - **Credentials go only to the API's own host and port**, `api.upcloud.com` on 443, over HTTPS. A server record that names
   another host or port, or is saved without SSL, gets no endpoint. An answer that finally came from another address, and a
