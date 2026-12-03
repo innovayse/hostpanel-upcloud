@@ -306,11 +306,12 @@ public sealed class UpCloudCreateTests
     {
         var options = new Dictionary<string, string> { ["zone"] = "de-fra1" };
 
-        var created = await Harness.Provider.CreateServerAsync(
-            ProviderHarness.Create(options: options, locationId: "us-nyc1"),
-            CancellationToken.None);
+        // The refusal comes first: a service that already has a server answers that server, whatever the location.
         var refused = await Harness.Provider.CreateServerAsync(
             ProviderHarness.Create(name: "web-0143.example.test", locationId: "xx-none1"),
+            CancellationToken.None);
+        var created = await Harness.Provider.CreateServerAsync(
+            ProviderHarness.Create(options: options, locationId: "us-nyc1"),
             CancellationToken.None);
 
         Assert.Equal(PanelOperationOutcome.Succeeded, created.Outcome);

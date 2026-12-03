@@ -241,7 +241,9 @@ internal sealed class FakeUpCloud : HttpMessageHandler
 
         if (!IsAuthorized(recorded.Authorization))
         {
-            return Error(HttpStatusCode.Unauthorized, "AUTHENTICATION_FAILED");
+            var unauthorized = Error(HttpStatusCode.Unauthorized, "AUTHENTICATION_FAILED");
+            unauthorized.RequestMessage = request;
+            return unauthorized;
         }
 
         var answer = Route(recorded);
