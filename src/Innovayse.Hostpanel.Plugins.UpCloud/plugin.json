@@ -9,7 +9,7 @@
   "category": "Hosting / Provisioning",
   "color": "#7b00ff",
   "tags": ["hosting", "provisioning", "virtual-server", "cloud", "upcloud"],
-  "icon": "assets/icon.png",
+  "icon": "assets/icon.svg",
   "entryPoint": "Innovayse.Hostpanel.Plugins.UpCloud.Application.UpCloudProvisioningProvider",
   "sdkVersion": "1.0",
   "sdkPackageVersion": "3.19.0",

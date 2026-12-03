@@ -137,8 +137,18 @@ dotnet test --no-build
 
 Read `rules/` before changing anything. Releases are described in `rules/plugin.md`.
 
+## Marketplace listing
+
+The cover and three screenshots are in `screenshots/` (1600 by 1000, WebP) and ship in the package; their editable SVG
+sources are in `design/`.
+
 ## Brand assets
 
-The UpCloud name belongs to its owner and is used here only to identify the integration. `assets/icon.png` must be the
-official square UpCloud icon from UpCloud's brand assets, and the pictures in `screenshots/` are rendered from the SVG
-sources in `design/`.
+The plugin icon, the cover and the screenshots show the official UpCloud logo, unaltered, as UpCloud publishes it for the
+press and partners on its own brand page (`https://upcloud.com/brand-assets/`, which leads to
+`https://upcloud.com/media-center/`; the file is `https://upcloud.com/media/upcloud-logo-assets.zip`). The pictures use
+`Upcloud_Logo-Purple.svg`. The icon (`assets/icon.svg`) is `Upcloud_Cloudmark-Purple.svg` with only `role="img"` and a
+`<title>` added to the root. The design sources only set position and size of the logo, and the cover and the screenshots
+are rendered from them at 1600 by 1000. `BrandAssetsTests` pins the path data and the colors. The UpCloud name and logo
+belong to their owner and are used here only to identify the service this plugin connects to; they are not licensed under
+this repository's license.
