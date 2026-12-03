@@ -14,7 +14,7 @@
 
   <ItemGroup>
     <None Include="plugin.json" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="assets/icon.png" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="assets/icon.png" CopyToOutputDirectory="PreserveNewest" Condition="Exists('assets/icon.png')" />
   </ItemGroup>
 
   <ItemGroup>
